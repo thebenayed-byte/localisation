@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Ma localisation en direct</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+  // Carte initiale (centre provisoire)
+  const map = L.map('map').setView([0, 0], 2);
+
+  // Fond de carte OpenStreetMap
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: 'OpenStreetMap'
+  }).addTo(map);
+
+  let marker = null;
+
+  // Fonction de mise à jour position
+  function updatePosition(position) {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+
+    if (!marker) {
+      marker = L.marker([lat, lon]).addTo(map);
+    } else {
+      marker.setLatLng([lat, lon]);
+    }
+
+    map.setView([lat, lon], 16);
+  }
+
+  // Erreur
+  function error(err) {
+    alert("Impossible d'obtenir ta position : " + err.message);
+  }
+
+  // Suivi en temps réel
+  if (navigator.geolocation) {
+    navigator.geolocation.watchPosition(updatePosition, error, {
+      enableHighAccuracy: true,
+      maximumAge: 0,
+      timeout: 5000
+    });
+  } else {
+    alert("Géolocalisation non supportée");
+  }
+</script>
+
+</body>
+</html>
